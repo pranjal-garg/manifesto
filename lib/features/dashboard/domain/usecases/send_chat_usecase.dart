@@ -1,19 +1,18 @@
-import 'package:manifesto/common/core/utils/type_def/type_def.dart';
-import 'package:manifesto/common/core/utils/use_cases/user_cases.dart';
-import 'package:manifesto/features/dashboard/domain/entities/send_chat_entity.dart';
+import 'package:manifesto/features/dashboard/domain/entities/chat_stream_event.dart';
+import 'package:manifesto/features/dashboard/domain/entities/send_chat_request_entity.dart';
 import 'package:manifesto/features/dashboard/domain/repositories/dashboard_repository.dart';
 
-import '../entities/send_chat_request_entity.dart';
-
-class SendChatUseCase
-    extends UseCaseWithParams<SendChatEntity, SendChatUseCaseParams> {
+/// Streams assistant reply events for a chat message (SSE).
+///
+/// Prefer [StreamChatUseCase]; this class remains as a thin alias for callers
+/// that still import the old send-chat use case path.
+class SendChatUseCase {
   final DashboardRepository repository;
 
   SendChatUseCase({required this.repository});
 
-  @override
-  ResultFuture<SendChatEntity> call(SendChatUseCaseParams params) async {
-    return await repository.sendChat(params.request);
+  Stream<ChatStreamEvent> call(SendChatUseCaseParams params) {
+    return repository.streamChat(params.request);
   }
 }
 

@@ -12,7 +12,7 @@ abstract class APIEndpoints {
 
   static String newChat = '/chat/new';
 
-  static String sendChat(String id) => '/v1/chats/${id}/messages';
+  static String sendChat(String id) => '/v1/chats/$id/messages';
 
   static String getFamily = "/me/family";
 
@@ -25,4 +25,12 @@ abstract class APIEndpoints {
   static String deleteMember(String id) => "/me/family/members/$id";
 
   static String me = "/me";
+
+  static String documents = "/documents";
+
+  static String document(String id) => "/documents/$id";
+
+  static String documentDownload(String id) => "/documents/$id/download";
+
+  static String documentAnalyze(String id) => "/documents/$id/analyze";
 }

@@ -17,8 +17,8 @@ class DioClient extends RestClient {
       : _dio = Dio(
           BaseOptions(
             baseUrl: dotenv.env['BASE_URL'] ?? 'default_base_url',
-            connectTimeout: const Duration(seconds: 300),
-            receiveTimeout: const Duration(seconds: 300),
+            connectTimeout: const Duration(seconds: 20),
+            receiveTimeout: const Duration(seconds: 20),
             contentType: 'application/json',
             headers: {
               "Authorization": "Bearer ${LocalClient.getString(
@@ -69,10 +69,51 @@ class DioClient extends RestClient {
       }
       final response = await _dio.get(
         uri,
-        // queryParameters: queryParameters,
+        queryParameters: queryParameters,
       );
       logResponse(response);
       return response.data;
+    } catch (e) {
+      if (e is DioException) {
+        logError(e);
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<List<int>> getBytes(
+    String uri, {
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    if (!await networkInfo.isConnected()) {
+      showToastNotification(
+        title: "oops!",
+        body: "Looks Like You are not connected to internet",
+        messageType: ToastificationType.error,
+      );
+      throw DioException(
+        requestOptions: RequestOptions(path: uri),
+        message: "No internet connection",
+        type: DioExceptionType.connectionError,
+      );
+    }
+    try {
+      final response = await _dio.get<List<int>>(
+        uri,
+        queryParameters: queryParameters,
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final data = response.data;
+      if (data == null) {
+        throw DioException(
+          requestOptions: response.requestOptions,
+          message: "Empty download response body",
+          response: response,
+          type: DioExceptionType.badResponse,
+        );
+      }
+      return data;
     } catch (e) {
       if (e is DioException) {
         logError(e);
@@ -194,6 +235,58 @@ class DioClient extends RestClient {
       final response = await _dio.patch(uri, data: data);
       logResponse(response);
       return response.data;
+    } catch (e) {
+      if (e is DioException) {
+        logError(e);
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<ResponseBody> postEventStream(
+    String uri, {
+    required FormData formData,
+    Map<String, String>? headers,
+  }) async {
+    if (!await networkInfo.isConnected()) {
+      showToastNotification(
+        title: "oops!",
+        body: "Looks Like You are not connected to internet",
+        messageType: ToastificationType.error,
+      );
+      throw DioException(
+        requestOptions: RequestOptions(path: uri),
+        message: "No internet connection",
+        type: DioExceptionType.connectionError,
+      );
+    }
+
+    try {
+      final response = await _dio.post<ResponseBody>(
+        uri,
+        data: formData,
+        options: Options(
+          responseType: ResponseType.stream,
+          contentType: 'multipart/form-data',
+          receiveTimeout: Duration.zero,
+          headers: {
+            'Accept': 'text/event-stream',
+            ...?headers,
+          },
+        ),
+      );
+
+      final body = response.data;
+      if (body == null) {
+        throw DioException(
+          requestOptions: response.requestOptions,
+          message: "Empty SSE response body",
+          response: response,
+          type: DioExceptionType.badResponse,
+        );
+      }
+      return body;
     } catch (e) {
       if (e is DioException) {
         logError(e);

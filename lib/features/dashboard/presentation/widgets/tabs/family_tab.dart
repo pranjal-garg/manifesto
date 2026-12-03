@@ -20,7 +20,7 @@ class FamilyTab extends GetView<DashboardController> {
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       child: Padding(
-        padding: EdgeInsetsGeometry.symmetric(
+        padding: EdgeInsets.symmetric(
           horizontal: AppSizes.w15,
         ),
         child: Column(
@@ -38,14 +38,15 @@ class FamilyTab extends GetView<DashboardController> {
             Text(
               "FAMILY",
               style: AppTextStyles.geistExtraExtraLargeRegular.copyWith(
-                  fontSize: AppSizes.f48,
-                  color: AppColors.primary,
-                  height: 1.0),
+                fontSize: AppSizes.f48,
+                color: AppColors.primary,
+                height: 1.0,
+              ),
             ),
             AppGaps.h20,
             const DescriptionContainer(
               data:
-                  "Administrative management of the nuclear health unit. Manage permissions, dietary overrides, and biometric sharing protocols for all linked members.",
+                  "Invite household members, share biometric updates, and keep everyone aligned on care.",
             ),
             AppGaps.h30,
             SizedBox(
@@ -61,38 +62,45 @@ class FamilyTab extends GetView<DashboardController> {
               ),
             ),
             Obx(
-              () => controller.state.family.value == null
-                  ? Column(
-                      children: [
-                        AppGaps.h25,
-                        SizedBox(
-                          width: double.infinity,
-                          child: RElevatedButton(
-                            isLoading: controller.state.invitingMember.value,
-                            onPressed: () =>
-                                ScanQeDialog.show(onDetect: controller.scanQR),
-                            label: 'Scan',
+              () {
+                final family = controller.state.family.value;
+                final hasGroup =
+                    family != null && family.groupId.isNotEmpty;
+                return hasGroup
+                    ? const SizedBox.shrink()
+                    : Column(
+                        children: [
+                          AppGaps.h25,
+                          SizedBox(
+                            width: double.infinity,
+                            child: RElevatedButton(
+                              isLoading: controller.state.invitingMember.value,
+                              onPressed: () => ScanQeDialog.show(
+                                  onDetect: controller.scanQR),
+                              label: 'Scan',
+                            ),
                           ),
-                        ),
-                      ],
-                    )
-                  : const SizedBox.shrink(),
+                        ],
+                      );
+              },
             ),
             AppGaps.h30,
             Obx(
-              () => controller.state.family.value == null
-                  ? const SizedBox.shrink()
-                  : ListView.separated(
-                      shrinkWrap: true,
-                      separatorBuilder: (context, index) => AppGaps.h20,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount:
-                          controller.state.family.value?.members.length ?? 0,
-                      itemBuilder: (context, index) => FamilyMember(
-                        member: controller.state.family.value!.members[index],
+              () {
+                final members = controller.state.family.value?.members ?? [];
+                if (members.isEmpty) return const SizedBox.shrink();
+                return Column(
+                  children: [
+                    for (var i = 0; i < members.length; i++) ...[
+                      if (i > 0) AppGaps.h20,
+                      FamilyMember(
+                        member: members[i],
                         onPressed: controller.deleteMember,
                       ),
-                    ),
+                    ],
+                  ],
+                );
+              },
             ),
             AppGaps.h30,
           ],

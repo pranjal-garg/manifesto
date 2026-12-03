@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/Get.dart';
+import 'package:get/get.dart';
 import 'package:manifesto/common/resources/app_resources/app_strings.dart';
 import 'package:manifesto/features/onboarding/presentation/controllers/onboarding_controller.dart';
 import 'package:manifesto/features/onboarding/presentation/widgets/habits_container.dart';
@@ -20,7 +20,8 @@ class HabitsPage extends GetView<OnboardingController> {
       appBar: AppBar(
         title: const Text(AppStrings.appBarText),
       ),
-      body: SingleChildScrollView(
+      body: SafeArea(
+        child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSizes.w15),
@@ -90,6 +91,7 @@ class HabitsPage extends GetView<OnboardingController> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

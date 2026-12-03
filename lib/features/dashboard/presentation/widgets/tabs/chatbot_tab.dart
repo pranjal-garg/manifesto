@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/Get.dart';
+import 'package:get/get.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:manifesto/common/resources/app_resources/app_colors.dart';
 import 'package:manifesto/common/resources/app_resources/app_gaps.dart';
@@ -15,22 +15,36 @@ class ChatbotTab extends GetView<DashboardController> {
 
   @override
   Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSizes.w15,
+      padding: EdgeInsets.only(
+        left: AppSizes.w15,
+        right: AppSizes.w15,
+        bottom: bottomInset > 0 ? AppSizes.h8 : 0,
       ),
       child: Column(
         children: [
           Expanded(
             child: Obx(
-              () => ListView.builder(
-                reverse: true,
-                itemCount: controller.state.chatMessages.length,
-                itemBuilder: (context, index) => ChatBubble(
-                  chatMessage: controller.state.chatMessages[
-                      controller.state.chatMessages.length - 1 - index],
-                ),
-              ),
+              () {
+                final messages = controller.state.chatMessages;
+                final chatting = controller.state.chatting.value;
+                return ListView.builder(
+                  reverse: true,
+                  itemCount: messages.length,
+                  itemBuilder: (context, index) {
+                    final message = messages[messages.length - 1 - index];
+                    final isStreamingBot = chatting &&
+                        !message.isUser &&
+                        index == 0;
+                    return ChatBubble(
+                      key: ValueKey(message.id),
+                      chatMessage: message,
+                      isStreaming: isStreamingBot,
+                    );
+                  },
+                );
+              },
             ),
           ),
           AppGaps.h10,
